@@ -1,0 +1,156 @@
+# Semantic layer: the only numbers the governed agent can return.
+# Each metric has one fact table (alias f), fixed joins, a fixed filter and the
+# dimensions it may be grouped or filtered by. Nothing else is allowed.
+
+dimensions:
+  week:              {description: "ISO week, e.g. 2026-W42"}
+  month:             {description: "Calendar month, e.g. 2026-11"}
+  plant:             {description: "Plant code: P1, P2 or P3"}
+  production_line:   {description: "Line code, e.g. P2-B"}
+  line_name:         {description: "Line name, e.g. Biscuit Baking"}
+  product:           {description: "Finished good name"}
+  product_id:        {description: "Finished good id, e.g. FG-001"}
+  product_category:  {description: "e.g. Snacks, Carbonated Beverages"}
+  brand:             {description: "e.g. Nile Spark"}
+  material:          {description: "Material name, e.g. Sugar"}
+  material_id:       {description: "Material id, e.g. RM-001"}
+  material_category: {description: "e.g. Bottles & Preforms"}
+  material_type:     {description: "Raw Material or Packaging"}
+  criticality:       {description: "Material criticality: High, Medium or Low"}
+  supplier:          {description: "Supplier name"}
+  supplier_id:       {description: "Supplier id, e.g. SUP-06"}
+  supplier_risk:     {description: "Low, Medium, High or Critical"}
+  supplier_country:  {description: "Supplier country"}
+  urgency:           {description: "Order Immediately, Order This Week or Upcoming"}
+
+_product_dims: &product_dims
+  week: f.Week
+  month: f.Month
+  product: p.ProductName
+  product_id: f.ProductID
+  product_category: p.ProductCategory
+  brand: p.Brand
+
+_material_dims: &material_dims
+  material: m.MaterialName
+  material_id: m.MaterialID
+  material_category: m.MaterialCategory
+  material_type: m.MaterialType
+  criticality: m.Criticality
+  supplier: s.SupplierName
+  supplier_id: s.SupplierID
+  supplier_risk: s.SupplierRisk
+  supplier_country: s.Country
+
+metrics:
+  final_demand:
+    label: Final demand
+    description: Customer demand used for planning, MAX(forecast, customer orders), summed.
+    unit: cases
+    from: demand f JOIN products p ON p.ProductID = f.ProductID
+    measure: SUM(f.FinalDemand)
+    dimensions:
+      <<: *product_dims
+      plant: p.Plant
+      production_line: p.ProductionLine
+
+  planned_production:
+    label: Planned production
+    description: Production planned in the master production schedule (MPS), before material limits.
+    unit: cases
+    from: mps f JOIN products p ON p.ProductID = f.ProductID
+    measure: SUM(f.PlannedProduction)
+    dimensions:
+      <<: *product_dims
+      plant: f.Plant
+      production_line: f.ProductionLine
+
+  plan_attainment:
+    label: Plan attainment
+    description: Executable production divided by planned production. Executable is planned production reduced where material shortages block it.
+    unit: percent
+    from: mps f JOIN products p ON p.ProductID = f.ProductID
+    measure: 100.0 * SUM(f.ExecutableProduction) / NULLIF(SUM(f.PlannedProduction), 0)
+    dimensions:
+      <<: *product_dims
+      plant: f.Plant
+      production_line: f.ProductionLine
+
+  shortage_materials:
+    label: Materials in shortage
+    description: Distinct materials with a shortage, meaning a net requirement whose order date has already passed.
+    unit: count
+    from: mrp f JOIN materials m ON m.MaterialID = f.MaterialID JOIN suppliers s ON s.SupplierID = m.SupplierID
+    where: f.Status = 'Shortage'
+    measure: COUNT(DISTINCT f.MaterialID)
+    dimensions:
+      <<: *material_dims
+      week: f.Week
+      month: f.Month
+      plant: f.Plant
+
+  shortage_value_egp:
+    label: Shortage value
+    description: Shortage quantity times material unit cost. Use this instead of adding quantities, which are in different units.
+    unit: EGP
+    from: mrp f JOIN materials m ON m.MaterialID = f.MaterialID JOIN suppliers s ON s.SupplierID = m.SupplierID
+    where: f.Status = 'Shortage'
+    measure: SUM(f.ShortageQty * m.UnitCost)
+    dimensions:
+      <<: *material_dims
+      week: f.Week
+      month: f.Month
+      plant: f.Plant
+
+  capacity_utilization:
+    label: Capacity utilization
+    description: Required capacity hours divided by available capacity hours.
+    unit: percent
+    from: capacity f
+    measure: 100.0 * SUM(f.RequiredCapacityHours) / NULLIF(SUM(f.AvailableCapacityHours), 0)
+    dimensions: &capacity_dims
+      week: f.Week
+      month: f.Month
+      plant: f.Plant
+      production_line: f.ProductionLine
+      line_name: f.LineName
+
+  over_capacity_line_weeks:
+    label: Over-capacity line-weeks
+    description: Number of line-week buckets where required hours exceed available hours (status Over Capacity).
+    unit: count
+    from: capacity f
+    where: f.CapacityStatus = 'Over Capacity'
+    measure: COUNT(*)
+    dimensions: *capacity_dims
+
+  recommended_po_value_egp:
+    label: Recommended purchase value
+    description: Estimated value of recommended purchase orders. Week and month are the required delivery week and month.
+    unit: EGP
+    from: recs f JOIN materials m ON m.MaterialID = f.MaterialID JOIN suppliers s ON s.SupplierID = f.SupplierID
+    measure: SUM(f.EstPurchaseValue)
+    dimensions: &recs_dims
+      <<: *material_dims
+      week: f.Week
+      month: f.Month
+      plant: f.Plant
+      urgency: f.Urgency
+
+  overdue_po_recommendations:
+    label: Overdue PO recommendations
+    description: Recommended purchase orders whose recommended order date has already passed.
+    unit: count
+    from: recs f JOIN materials m ON m.MaterialID = f.MaterialID JOIN suppliers s ON s.SupplierID = f.SupplierID
+    where: f.OrderDatePassed
+    measure: COUNT(*)
+    dimensions: *recs_dims
+
+  late_pos:
+    label: Late purchase orders
+    description: Purchase orders with status Late.
+    unit: count
+    from: pos f JOIN materials m ON m.MaterialID = f.MaterialID JOIN suppliers s ON s.SupplierID = f.SupplierID
+    where: f.POStatus = 'Late'
+    measure: COUNT(*)
+    dimensions: *material_dims

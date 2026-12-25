@@ -1,0 +1,37 @@
+# For every in-scope question: the metric call that should reproduce its gold answer.
+# Written after the eval set was locked; check_metrics.py compares the two.
+# pick: value (single number), top (first row's label), or count_rows (number of groups).
+Q01: {metric: final_demand, filters: {brand: Nile Spark, month: "2026-12"}}
+Q02: {metric: final_demand, filters: {week: 2027-W01}}
+Q03: {metric: final_demand, group_by: [product_category], filters: {month: ["2027-01", "2027-02", "2027-03"]}, pick: top}
+Q04: {metric: final_demand, filters: {product_id: FG-001}}
+Q05: {metric: planned_production, filters: {plant: P3, month: "2026-11"}}
+Q06: {metric: planned_production, group_by: [production_line], filters: {month: "2027-03"}, pick: top}
+Q07: {metric: planned_production, filters: {product_category: Biscuits & Cookies, week: 2026-W50}}
+Q08: {metric: plan_attainment, filters: {product_category: Snacks, month: "2026-11"}}
+Q09: {metric: plan_attainment}
+Q10: {metric: plan_attainment, group_by: [product_category], order: asc, pick: top}
+Q11: {metric: plan_attainment, filters: {plant: P1, month: "2026-10"}}
+Q12: {metric: shortage_materials, filters: {plant: P2}}
+Q13: {metric: shortage_materials, filters: {criticality: High}}
+Q14: {metric: shortage_materials, filters: {material_type: Packaging}}
+Q15: {metric: shortage_materials, filters: {week: 2026-W44}}
+Q16: {metric: shortage_value_egp, group_by: [material_category], pick: top}
+Q17: {metric: shortage_value_egp}
+Q18: {metric: shortage_value_egp, filters: {supplier: SinoPack Preforms}}
+Q19: {metric: capacity_utilization, group_by: [production_line], filters: {week: 2027-W07}, pick: top}
+Q20: {metric: capacity_utilization, filters: {plant: P2, month: "2026-12"}}
+Q21: {metric: capacity_utilization, filters: {production_line: P1-C}}
+Q22: {metric: capacity_utilization, group_by: [plant], filters: {month: "2027-02"}, pick: top}
+Q23: {metric: over_capacity_line_weeks, filters: {plant: P2}}
+Q24: {metric: over_capacity_line_weeks}
+Q25: {metric: over_capacity_line_weeks, group_by: [production_line], pick: top}
+Q26: {metric: recommended_po_value_egp, filters: {supplier_risk: [High, Critical]}}
+Q27: {metric: recommended_po_value_egp, filters: {month: "2027-03"}}
+Q28: {metric: recommended_po_value_egp, group_by: [supplier], pick: top}
+Q29: {metric: overdue_po_recommendations}
+Q30: {metric: overdue_po_recommendations, filters: {supplier: SinoPack Preforms}}
+Q31: {metric: overdue_po_recommendations, group_by: [supplier], pick: top}
+Q32: {metric: late_pos}
+Q33: {metric: late_pos, group_by: [supplier], pick: count_rows}
+Q34: {metric: late_pos, filters: {criticality: High}}
