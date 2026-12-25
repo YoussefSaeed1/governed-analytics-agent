@@ -71,3 +71,41 @@ def test_gemini_sends_thinking_level_only_when_set(monkeypatch):
     llm.GeminiClient("m", api_key="k", thinking_level="low").chat("s", [{"role": "user", "text": "hi"}], [])
     assert "thinkingConfig" not in bodies[0]["generationConfig"]
     assert bodies[1]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
+
+
+class _FakeHTTPError(llm.urllib.error.HTTPError):
+    def __init__(self, code, body):
+        super().__init__("u", code, "err", {}, None)
+        self._body = body.encode()
+
+    def read(self):
+        return self._body
+
+
+def test_daily_quota_stops_at_once_and_minute_limit_waits(monkeypatch):
+    calls, sleeps = [], []
+    monkeypatch.setattr(llm.time, "sleep", lambda s: sleeps.append(s))
+
+    def daily(url, body, headers, timeout=300):
+        calls.append(1)
+        raise _FakeHTTPError(429, '{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}')
+
+    monkeypatch.setattr(llm, "_post_json", daily)
+    try:
+        llm.GeminiClient("m", api_key="k").chat("s", [{"role": "user", "text": "hi"}], [])
+        raise AssertionError("expected LLMError")
+    except llm.LLMError as err:
+        assert err.daily_quota and len(calls) == 1 and not sleeps
+
+    replies = [_FakeHTTPError(429, '{"quotaId": "PerMinute", "retryDelay": "37s"}'),
+               {"candidates": [{"content": {"role": "model", "parts": [{"text": "ok"}]}}]}]
+
+    def minute(url, body, headers, timeout=300):
+        r = replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    monkeypatch.setattr(llm, "_post_json", minute)
+    assert llm.GeminiClient("m", api_key="k").chat("s", [{"role": "user", "text": "hi"}], []).text == "ok"
+    assert sleeps == [37.0]

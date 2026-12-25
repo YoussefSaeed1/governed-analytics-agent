@@ -6,6 +6,7 @@ back unchanged.
 """
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -29,6 +30,16 @@ class LLMTurn:
 
 class LLMError(RuntimeError):
     """The model provider failed (network, quota, server). Not an answer from the model."""
+
+    def __init__(self, message: str, daily_quota: bool = False):
+        super().__init__(message)
+        self.daily_quota = daily_quota  # True when the free daily request limit is used up
+
+
+def _retry_delay(body: str) -> float | None:
+    """Seconds Gemini asks us to wait, from a 429 body such as '"retryDelay": "37s"'."""
+    match = re.search(r'"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"', body)
+    return float(match.group(1)) if match else None
 
 
 def load_env(path: Path) -> None:
@@ -100,9 +111,13 @@ class GeminiClient:
                 data = _post_json(url, body, {"x-goog-api-key": self.api_key})
                 break
             except urllib.error.HTTPError as err:
-                detail = err.read().decode("utf-8", "replace")[:500]
+                body_text = err.read().decode("utf-8", "replace")
+                detail = body_text[:500]
+                if err.code == 429 and "PerDay" in body_text:
+                    # the free daily limit is used up: retrying only wastes time until the reset
+                    raise LLMError(f"Gemini daily quota reached: {detail}", daily_quota=True) from err
                 if err.code in (429, 500, 502, 503, 504) and attempt < self.max_retries - 1:
-                    time.sleep(min(60, 5 * 2 ** attempt))
+                    time.sleep(min(90, _retry_delay(body_text) or 5 * 2 ** attempt))
                     continue
                 raise LLMError(f"Gemini HTTP {err.code}: {detail}") from err
             except (urllib.error.URLError, TimeoutError, ConnectionError) as err:

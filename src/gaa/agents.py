@@ -180,7 +180,7 @@ def answer(agent, client, question: str) -> dict:
         try:
             turn = client.chat(agent.system, history, agent.tools)
         except LLMError as err:  # network, quota or server failure: not the model's answer
-            error, error_kind = str(err), "provider"
+            error, error_kind = str(err), "daily_quota" if err.daily_quota else "provider"
             break
         usage.append(turn.usage)
         if not turn.tool_calls:

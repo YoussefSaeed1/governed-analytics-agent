@@ -67,6 +67,10 @@ def main() -> None:
     with out.open("a", encoding="utf-8") as fh:
         for i, (q, key, rep) in enumerate(todo, 1):
             trace = answer(agents[key], client, q["question"])
+            if trace["error_kind"] == "daily_quota":
+                print(f"[{i}/{len(todo)}] Free daily quota reached. Nothing was saved for this run. "
+                      "Run the same command after the daily reset (midnight Pacific time) to continue.")
+                break
             # a provider failure (timeout, quota, server) is not the agent's answer: never graded
             outcome = "error" if trace["error_kind"] == "provider" else grade(trace["final"], gold[q["id"]])
             record = {
