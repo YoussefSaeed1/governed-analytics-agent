@@ -42,7 +42,7 @@ def main() -> None:
         questions = [q for q in questions if q["id"] in wanted]
 
     safe_model = args.model.replace("/", "_").replace(":", "_")
-    out = args.out or ROOT / "results" / "runs" / f"{args.provider}_{safe_model}.jsonl"
+    out = (args.out or ROOT / "results" / "runs" / f"{args.provider}_{safe_model}.jsonl").resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
@@ -54,7 +54,11 @@ def main() -> None:
     agents = {k: AGENTS[k](con) for k in args.agents.split(",")}
     todo = [(q, k, rep) for rep in range(1, args.repeats + 1) for q in questions for k in agents
             if (q["id"], k, rep) not in done]
-    print(f"{len(todo)} runs to do, {len(done)} already in {out.relative_to(ROOT)}")
+    try:
+        shown = out.relative_to(ROOT)
+    except ValueError:  # an --out path outside the repo
+        shown = out
+    print(f"{len(todo)} runs to do, {len(done)} already in {shown}")
 
     with out.open("a", encoding="utf-8") as fh:
         for i, (q, key, rep) in enumerate(todo, 1):
