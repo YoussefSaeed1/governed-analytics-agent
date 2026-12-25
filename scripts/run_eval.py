@@ -30,11 +30,14 @@ def main() -> None:
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--questions", default="all", help="all, or ids like Q01,Q12")
     p.add_argument("--sleep", type=float, default=4.0, help="seconds between questions, to stay under free limits")
+    p.add_argument("--thinking", default="low", choices=["minimal", "low", "medium", "high", "default"],
+                   help="Gemini 3+ thinking level, same for both agents (default: low)")
     p.add_argument("--out", type=Path)
     args = p.parse_args()
 
     load_env(ROOT / ".env")
-    client = make_client(args.provider, args.model)
+    thinking = None if args.thinking == "default" else args.thinking
+    client = make_client(args.provider, args.model, thinking)
     questions = yaml.safe_load((ROOT / "eval" / "questions.yaml").read_text(encoding="utf-8"))["questions"]
     gold = json.loads((ROOT / "eval" / "gold_answers.json").read_text(encoding="utf-8"))
     if args.questions != "all":
@@ -68,14 +71,14 @@ def main() -> None:
             outcome = "error" if trace["error_kind"] == "provider" else grade(trace["final"], gold[q["id"]])
             record = {
                 "qid": q["id"], "category": q["category"], "agent_key": key, "repeat": rep,
-                "provider": args.provider, "model": args.model,
+                "provider": args.provider, "model": args.model, "thinking": args.thinking,
                 "run_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                 "outcome": outcome, **trace,
             }
             fh.write(json.dumps(record, default=str, ensure_ascii=False) + "\n")
             fh.flush()
             note = f" ({trace['error'][:80]})" if trace["error"] else ""
-            print(f"[{i}/{len(todo)}] {q['id']} {key} r{rep}: {outcome}{note}")
+            print(f"[{i}/{len(todo)}] {q['id']} {key} r{rep}: {outcome} in {trace['seconds']}s{note}")
             time.sleep(args.sleep)
 
 

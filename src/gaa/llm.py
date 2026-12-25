@@ -54,8 +54,10 @@ class GeminiClient:
 
     BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
-    def __init__(self, model: str, api_key: str | None = None, max_retries: int = 5):
+    def __init__(self, model: str, api_key: str | None = None, max_retries: int = 5,
+                 thinking_level: str | None = None):
         self.model = model
+        self.thinking_level = thinking_level  # Gemini 3+: minimal, low, medium or high; None = model default
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
         if not self.api_key:
             raise LLMError("GEMINI_API_KEY is not set. Put it in a local .env file.")
@@ -90,6 +92,8 @@ class GeminiClient:
             "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
             "generationConfig": {"temperature": 0},
         }
+        if self.thinking_level:
+            body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": self.thinking_level}
         url = f"{self.BASE}/{self.model}:generateContent"
         for attempt in range(self.max_retries):
             try:
@@ -173,9 +177,9 @@ class ScriptedClient:
         return LLMTurn(tool_calls=calls, raw={"role": "model", "parts": []})
 
 
-def make_client(provider: str, model: str):
+def make_client(provider: str, model: str, thinking: str | None = None):
     if provider == "gemini":
-        return GeminiClient(model)
+        return GeminiClient(model, thinking_level=thinking)
     if provider == "ollama":
         return OllamaClient(model)
     raise LLMError(f"Unknown provider '{provider}'. Use gemini or ollama.")

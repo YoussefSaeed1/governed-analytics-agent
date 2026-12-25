@@ -61,3 +61,13 @@ def test_gemini_retries_a_timeout_then_raises_llm_error(monkeypatch):
     except llm.LLMError as err:
         assert "timed out" in str(err)
     assert len(calls) == 3
+
+
+def test_gemini_sends_thinking_level_only_when_set(monkeypatch):
+    bodies = []
+    reply = {"candidates": [{"content": {"role": "model", "parts": [{"text": "ok"}]}}]}
+    monkeypatch.setattr(llm, "_post_json", lambda url, body, headers, timeout=300: bodies.append(body) or reply)
+    llm.GeminiClient("m", api_key="k").chat("s", [{"role": "user", "text": "hi"}], [])
+    llm.GeminiClient("m", api_key="k", thinking_level="low").chat("s", [{"role": "user", "text": "hi"}], [])
+    assert "thinkingConfig" not in bodies[0]["generationConfig"]
+    assert bodies[1]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
