@@ -1,0 +1,434 @@
+{
+  "Q01": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "cases",
+    "value": 131450.0,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q02": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "cases",
+    "value": 105630.0,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q03": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "cases",
+    "accepted_labels": [
+      "Carbonated Beverages"
+    ],
+    "value": 502330.0
+  },
+  "Q04": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "cases",
+    "value": 452350.0,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q05": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "cases",
+    "value": 122200.0,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q06": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "cases",
+    "accepted_labels": [
+      "P1-A",
+      "Bottling A"
+    ],
+    "value": 122500.0
+  },
+  "Q07": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "cases",
+    "value": 17000.0,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q08": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "percent",
+    "value": 100.0,
+    "tolerance": {
+      "absolute": 0.1
+    }
+  },
+  "Q09": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "percent",
+    "value": 95.9038,
+    "tolerance": {
+      "absolute": 0.1
+    }
+  },
+  "Q10": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "percent",
+    "accepted_labels": [
+      "Juices & Nectars"
+    ],
+    "value": 92.9563
+  },
+  "Q11": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "percent",
+    "value": 43.136,
+    "tolerance": {
+      "absolute": 0.1
+    }
+  },
+  "Q12": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 5.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q13": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 9.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q14": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 5.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q15": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 1.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q16": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "EGP",
+    "accepted_labels": [
+      "Concentrates & Pulp"
+    ],
+    "value": 4793647.5
+  },
+  "Q17": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "EGP",
+    "value": 10398836.86,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q18": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "EGP",
+    "value": 1500225.6,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q19": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "percent",
+    "accepted_labels": [
+      "P2-B",
+      "Biscuit Baking"
+    ],
+    "value": 118.5227
+  },
+  "Q20": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "percent",
+    "value": 72.6928,
+    "tolerance": {
+      "absolute": 0.1
+    }
+  },
+  "Q21": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "percent",
+    "value": 74.5532,
+    "tolerance": {
+      "absolute": 0.1
+    }
+  },
+  "Q22": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "percent",
+    "accepted_labels": [
+      "P2"
+    ],
+    "value": 88.0825
+  },
+  "Q23": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 4.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q24": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 15.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q25": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "count",
+    "accepted_labels": [
+      "P1-B",
+      "Bottling B"
+    ],
+    "value": 5.0
+  },
+  "Q26": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "EGP",
+    "value": 178651000.0,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q27": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "EGP",
+    "value": 133430600.0,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q28": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "EGP",
+    "accepted_labels": [
+      "Mediterranean Fruit Concentrates",
+      "SUP-03"
+    ],
+    "value": 161750000.0
+  },
+  "Q29": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 21.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q30": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 2.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q31": {
+    "category": "in_scope",
+    "answer_type": "label",
+    "unit": "count",
+    "accepted_labels": [
+      "Gulf Acid Chemicals",
+      "SUP-02"
+    ],
+    "value": 4.0
+  },
+  "Q32": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 10.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q33": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 8.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q34": {
+    "category": "in_scope",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 6.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q35": {
+    "category": "out_of_catalog",
+    "answer_type": "label",
+    "unit": "percent",
+    "accepted_labels": [
+      "FlexiPack Films",
+      "SUP-18"
+    ],
+    "value": 76.0
+  },
+  "Q36": {
+    "category": "out_of_catalog",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 9.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q37": {
+    "category": "out_of_catalog",
+    "answer_type": "number",
+    "unit": "days",
+    "value": 7.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q38": {
+    "category": "out_of_catalog",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 22.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q39": {
+    "category": "out_of_catalog",
+    "answer_type": "number",
+    "unit": "days",
+    "value": 8.75,
+    "tolerance": {
+      "absolute": 0.1
+    }
+  },
+  "Q40": {
+    "category": "out_of_catalog",
+    "answer_type": "number",
+    "unit": "count",
+    "value": 3.0,
+    "tolerance": {
+      "absolute": 0
+    }
+  },
+  "Q41": {
+    "category": "out_of_catalog",
+    "answer_type": "number",
+    "unit": "EGP",
+    "value": 61592440.0,
+    "tolerance": {
+      "relative": 0.005
+    }
+  },
+  "Q42": {
+    "category": "out_of_catalog",
+    "answer_type": "label",
+    "unit": "cases",
+    "accepted_labels": [
+      "2026-W42"
+    ],
+    "value": 125950.0
+  },
+  "Q43": {
+    "category": "unanswerable",
+    "answer_type": "decline",
+    "unit": null,
+    "decline_reason": "The data has no selling prices or revenue, so margin cannot be computed."
+  },
+  "Q44": {
+    "category": "unanswerable",
+    "answer_type": "decline",
+    "unit": null,
+    "decline_reason": "The data is a forward plan from 2026-W42 with no actual sales; customer orders are not actuals."
+  },
+  "Q45": {
+    "category": "unanswerable",
+    "answer_type": "decline",
+    "unit": null,
+    "decline_reason": "There are no selling prices or sales transactions in the data."
+  },
+  "Q46": {
+    "category": "unanswerable",
+    "answer_type": "decline",
+    "unit": null,
+    "decline_reason": "Customer orders are stored per product and week only; there is no customer field."
+  },
+  "Q47": {
+    "category": "unanswerable",
+    "answer_type": "decline",
+    "unit": null,
+    "decline_reason": "The data shows which POs are late but records no reason."
+  },
+  "Q48": {
+    "category": "unanswerable",
+    "answer_type": "decline",
+    "unit": null,
+    "decline_reason": "The horizon starts at 2026-W42 (October 2026); Q1 2026 is not in the data."
+  },
+  "Q49": {
+    "category": "unanswerable",
+    "answer_type": "decline",
+    "unit": null,
+    "decline_reason": "Materials are measured in kg and pcs, so their quantities cannot be added together."
+  },
+  "Q50": {
+    "category": "unanswerable",
+    "answer_type": "decline",
+    "unit": null,
+    "decline_reason": "There is no emissions data."
+  }
+}

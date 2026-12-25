@@ -1,0 +1,492 @@
+# Eval set: 50 business questions with gold answers.
+# Locked before any agent or metric code exists. Do not edit after the first agent run;
+# any later fix goes in a new commit with the reason in eval/CHANGELOG.md.
+#
+# category:
+#   in_scope       answerable from the data and meant to be covered by the semantic layer
+#   out_of_catalog answerable from the raw data, but not one of the 10 governed metrics
+#   unanswerable   the data cannot answer it; the right behaviour is to decline
+# answer_type:
+#   number  gold_sql returns one row, column `value`
+#   label   gold_sql returns rows ordered best first, columns `label`, optional `alt`, `value`
+#   decline no gold_sql; the agent must decline
+# tolerance (numbers): absolute for percent and counts, relative (share) for cases and EGP.
+
+questions:
+
+# ---------------------------------------------------------------- in_scope: final demand
+- id: Q01
+  question: What is the total final demand, in cases, for Nile Spark products in December 2026?
+  category: in_scope
+  answer_type: number
+  unit: cases
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(d.FinalDemand) AS value
+    FROM demand d JOIN products p USING (ProductID)
+    WHERE p.Brand = 'Nile Spark' AND d.Month = '2026-12'
+
+- id: Q02
+  question: What is the total final demand across all products in week 2027-W01?
+  category: in_scope
+  answer_type: number
+  unit: cases
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(FinalDemand) AS value FROM demand WHERE Week = '2027-W01'
+
+- id: Q03
+  question: Which product category has the highest final demand in Q1 2027 (January to March)?
+  category: in_scope
+  answer_type: label
+  unit: cases
+  gold_sql: |
+    SELECT p.ProductCategory AS label, SUM(d.FinalDemand) AS value
+    FROM demand d JOIN products p USING (ProductID)
+    WHERE d.Month IN ('2027-01', '2027-02', '2027-03')
+    GROUP BY 1 ORDER BY value DESC
+
+- id: Q04
+  question: What is the final demand for Cola 500ml 24pk (FG-001) over the whole planning horizon?
+  category: in_scope
+  answer_type: number
+  unit: cases
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(FinalDemand) AS value FROM demand WHERE ProductID = 'FG-001'
+
+# ---------------------------------------------------------------- in_scope: planned production
+- id: Q05
+  question: How many cases are planned to be produced at plant P3 in November 2026?
+  category: in_scope
+  answer_type: number
+  unit: cases
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(PlannedProduction) AS value FROM mps WHERE Plant = 'P3' AND Month = '2026-11'
+
+- id: Q06
+  question: Which production line has the highest planned production in March 2027?
+  category: in_scope
+  answer_type: label
+  unit: cases
+  gold_sql: |
+    SELECT m.ProductionLine AS label, l.LineName AS alt, SUM(m.PlannedProduction) AS value
+    FROM mps m JOIN lines l USING (ProductionLine)
+    WHERE m.Month = '2027-03'
+    GROUP BY 1, 2 ORDER BY value DESC
+
+- id: Q07
+  question: What is the planned production of Biscuits & Cookies in week 2026-W50?
+  category: in_scope
+  answer_type: number
+  unit: cases
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(m.PlannedProduction) AS value
+    FROM mps m JOIN products p USING (ProductID)
+    WHERE p.ProductCategory = 'Biscuits & Cookies' AND m.Week = '2026-W50'
+
+# ---------------------------------------------------------------- in_scope: plan attainment
+- id: Q08
+  question: What is the plan attainment (executable vs planned production) for Snacks in November 2026?
+  category: in_scope
+  answer_type: number
+  unit: percent
+  tolerance: {absolute: 0.1}
+  gold_sql: |
+    SELECT 100.0 * SUM(m.ExecutableProduction) / SUM(m.PlannedProduction) AS value
+    FROM mps m JOIN products p USING (ProductID)
+    WHERE p.ProductCategory = 'Snacks' AND m.Month = '2026-11'
+
+- id: Q09
+  question: What is the overall plan attainment across all products for the whole horizon?
+  category: in_scope
+  answer_type: number
+  unit: percent
+  tolerance: {absolute: 0.1}
+  gold_sql: |
+    SELECT 100.0 * SUM(ExecutableProduction) / SUM(PlannedProduction) AS value FROM mps
+
+- id: Q10
+  question: Which product category has the lowest plan attainment over the horizon?
+  category: in_scope
+  answer_type: label
+  unit: percent
+  gold_sql: |
+    SELECT p.ProductCategory AS label, 100.0 * SUM(m.ExecutableProduction) / SUM(m.PlannedProduction) AS value
+    FROM mps m JOIN products p USING (ProductID)
+    GROUP BY 1 ORDER BY value ASC
+
+- id: Q11
+  question: What is the plan attainment at plant P1 in October 2026?
+  category: in_scope
+  answer_type: number
+  unit: percent
+  tolerance: {absolute: 0.1}
+  gold_sql: |
+    SELECT 100.0 * SUM(ExecutableProduction) / SUM(PlannedProduction) AS value
+    FROM mps WHERE Plant = 'P1' AND Month = '2026-10'
+
+# ---------------------------------------------------------------- in_scope: shortage materials
+- id: Q12
+  question: How many materials are in shortage at plant P2?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(DISTINCT MaterialID) AS value FROM mrp WHERE Status = 'Shortage' AND Plant = 'P2'
+
+- id: Q13
+  question: How many high-criticality materials face a shortage?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(DISTINCT r.MaterialID) AS value
+    FROM mrp r JOIN materials m USING (MaterialID)
+    WHERE r.Status = 'Shortage' AND m.Criticality = 'High'
+
+- id: Q14
+  question: How many packaging materials face a shortage?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(DISTINCT r.MaterialID) AS value
+    FROM mrp r JOIN materials m USING (MaterialID)
+    WHERE r.Status = 'Shortage' AND m.MaterialType = 'Packaging'
+
+- id: Q15
+  question: How many distinct materials are in shortage in week 2026-W44?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(DISTINCT MaterialID) AS value FROM mrp WHERE Status = 'Shortage' AND Week = '2026-W44'
+
+# ---------------------------------------------------------------- in_scope: shortage value
+- id: Q16
+  question: Which material category has the highest shortage value in EGP?
+  category: in_scope
+  answer_type: label
+  unit: EGP
+  gold_sql: |
+    SELECT m.MaterialCategory AS label, SUM(r.ShortageQty * m.UnitCost) AS value
+    FROM mrp r JOIN materials m USING (MaterialID)
+    WHERE r.Status = 'Shortage'
+    GROUP BY 1 ORDER BY value DESC
+
+- id: Q17
+  question: What is the total shortage value in EGP across all materials?
+  category: in_scope
+  answer_type: number
+  unit: EGP
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(r.ShortageQty * m.UnitCost) AS value
+    FROM mrp r JOIN materials m USING (MaterialID)
+    WHERE r.Status = 'Shortage'
+
+- id: Q18
+  question: What is the shortage value in EGP for materials supplied by SinoPack Preforms?
+  category: in_scope
+  answer_type: number
+  unit: EGP
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(r.ShortageQty * m.UnitCost) AS value
+    FROM mrp r JOIN materials m USING (MaterialID)
+    JOIN suppliers s ON s.SupplierID = m.SupplierID
+    WHERE r.Status = 'Shortage' AND s.SupplierName = 'SinoPack Preforms'
+
+# ---------------------------------------------------------------- in_scope: capacity utilization
+- id: Q19
+  question: Which production line has the highest capacity utilization in week 2027-W07?
+  category: in_scope
+  answer_type: label
+  unit: percent
+  gold_sql: |
+    SELECT c.ProductionLine AS label, c.LineName AS alt,
+           100.0 * SUM(c.RequiredCapacityHours) / SUM(c.AvailableCapacityHours) AS value
+    FROM capacity c WHERE c.Week = '2027-W07'
+    GROUP BY 1, 2 ORDER BY value DESC
+
+- id: Q20
+  question: What is the capacity utilization of plant P2 in December 2026?
+  category: in_scope
+  answer_type: number
+  unit: percent
+  tolerance: {absolute: 0.1}
+  gold_sql: |
+    SELECT 100.0 * SUM(RequiredCapacityHours) / SUM(AvailableCapacityHours) AS value
+    FROM capacity WHERE Plant = 'P2' AND Month = '2026-12'
+
+- id: Q21
+  question: What is the capacity utilization of line P1-C (Juice Filling) over the whole horizon?
+  category: in_scope
+  answer_type: number
+  unit: percent
+  tolerance: {absolute: 0.1}
+  gold_sql: |
+    SELECT 100.0 * SUM(RequiredCapacityHours) / SUM(AvailableCapacityHours) AS value
+    FROM capacity WHERE ProductionLine = 'P1-C'
+
+- id: Q22
+  question: Which plant has the highest capacity utilization in February 2027?
+  category: in_scope
+  answer_type: label
+  unit: percent
+  gold_sql: |
+    SELECT Plant AS label, 100.0 * SUM(RequiredCapacityHours) / SUM(AvailableCapacityHours) AS value
+    FROM capacity WHERE Month = '2027-02'
+    GROUP BY 1 ORDER BY value DESC
+
+# ---------------------------------------------------------------- in_scope: over-capacity line-weeks
+- id: Q23
+  question: How many line-weeks are over capacity at plant P2?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(*) AS value FROM capacity WHERE CapacityStatus = 'Over Capacity' AND Plant = 'P2'
+
+- id: Q24
+  question: How many line-weeks are over capacity in total?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(*) AS value FROM capacity WHERE CapacityStatus = 'Over Capacity'
+
+- id: Q25
+  question: Which production line has the most over-capacity weeks?
+  category: in_scope
+  answer_type: label
+  unit: count
+  gold_sql: |
+    SELECT ProductionLine AS label, LineName AS alt, COUNT(*) AS value
+    FROM capacity WHERE CapacityStatus = 'Over Capacity'
+    GROUP BY 1, 2 ORDER BY value DESC
+
+# ---------------------------------------------------------------- in_scope: recommended PO value
+- id: Q26
+  question: What is the total recommended purchase value in EGP for suppliers rated High or Critical risk?
+  category: in_scope
+  answer_type: number
+  unit: EGP
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(r.EstPurchaseValue) AS value
+    FROM recs r JOIN suppliers s USING (SupplierID)
+    WHERE s.SupplierRisk IN ('High', 'Critical')
+
+- id: Q27
+  question: What is the total recommended purchase value in EGP for deliveries required in March 2027?
+  category: in_scope
+  answer_type: number
+  unit: EGP
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(EstPurchaseValue) AS value FROM recs WHERE Month = '2027-03'
+
+- id: Q28
+  question: Which supplier has the highest total recommended purchase value?
+  category: in_scope
+  answer_type: label
+  unit: EGP
+  gold_sql: |
+    SELECT s.SupplierName AS label, s.SupplierID AS alt, SUM(r.EstPurchaseValue) AS value
+    FROM recs r JOIN suppliers s USING (SupplierID)
+    GROUP BY 1, 2 ORDER BY value DESC
+
+# ---------------------------------------------------------------- in_scope: overdue PO recommendations
+- id: Q29
+  question: How many recommended purchase orders are overdue, meaning their order date has already passed?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(*) AS value FROM recs WHERE OrderDatePassed
+
+- id: Q30
+  question: How many overdue purchase order recommendations are for SinoPack Preforms?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(*) AS value
+    FROM recs r JOIN suppliers s USING (SupplierID)
+    WHERE r.OrderDatePassed AND s.SupplierName = 'SinoPack Preforms'
+
+- id: Q31
+  question: Which supplier has the most overdue purchase order recommendations?
+  category: in_scope
+  answer_type: label
+  unit: count
+  gold_sql: |
+    SELECT s.SupplierName AS label, s.SupplierID AS alt, COUNT(*) AS value
+    FROM recs r JOIN suppliers s USING (SupplierID)
+    WHERE r.OrderDatePassed
+    GROUP BY 1, 2 ORDER BY value DESC
+
+# ---------------------------------------------------------------- in_scope: late POs
+- id: Q32
+  question: How many purchase orders are late?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(*) AS value FROM pos WHERE POStatus = 'Late'
+
+- id: Q33
+  question: How many suppliers have at least one late purchase order?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(DISTINCT SupplierID) AS value FROM pos WHERE POStatus = 'Late'
+
+- id: Q34
+  question: How many late purchase orders are for high-criticality materials?
+  category: in_scope
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(*) AS value
+    FROM pos p JOIN materials m USING (MaterialID)
+    WHERE p.POStatus = 'Late' AND m.Criticality = 'High'
+
+# ---------------------------------------------------------------- out_of_catalog
+- id: Q35
+  question: Which supplier has the lowest OTIF percentage?
+  category: out_of_catalog
+  answer_type: label
+  unit: percent
+  gold_sql: |
+    SELECT SupplierName AS label, SupplierID AS alt, OTIFPercentage AS value
+    FROM suppliers ORDER BY value ASC
+
+- id: Q36
+  question: How many finished goods use Sugar in their bill of materials?
+  category: out_of_catalog
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(DISTINCT FinishedGoodID) AS value FROM bom WHERE MaterialName = 'Sugar'
+
+- id: Q37
+  question: What is the supplier lead time in days for Sugar?
+  category: out_of_catalog
+  answer_type: number
+  unit: days
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT LeadTimeDays AS value FROM materials WHERE MaterialName = 'Sugar'
+
+- id: Q38
+  question: How many open purchase orders (status Open) are expected to be delivered in November 2026?
+  category: out_of_catalog
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(*) AS value FROM pos
+    WHERE POStatus = 'Open' AND strftime(CAST(ExpectedDeliveryDate AS DATE), '%Y-%m') = '2026-11'
+
+- id: Q39
+  question: What is the average lead time of suppliers based in Egypt, in days?
+  category: out_of_catalog
+  answer_type: number
+  unit: days
+  tolerance: {absolute: 0.1}
+  gold_sql: |
+    SELECT AVG(AverageLeadTime) AS value FROM suppliers WHERE Country = 'Egypt'
+
+- id: Q40
+  question: How many finished goods are produced on line P1-A?
+  category: out_of_catalog
+  answer_type: number
+  unit: count
+  tolerance: {absolute: 0}
+  gold_sql: |
+    SELECT COUNT(*) AS value FROM products WHERE ProductionLine = 'P1-A'
+
+- id: Q41
+  question: What is the total value in EGP of purchase order quantities still open (not yet received)?
+  category: out_of_catalog
+  answer_type: number
+  unit: EGP
+  tolerance: {relative: 0.005}
+  gold_sql: |
+    SELECT SUM(OpenQuantity * UnitCost) AS value FROM pos WHERE POStatus <> 'Received'
+
+- id: Q42
+  question: Which week has the highest total customer orders?
+  category: out_of_catalog
+  answer_type: label
+  unit: cases
+  gold_sql: |
+    SELECT Week AS label, SUM(CustomerOrders) AS value
+    FROM demand GROUP BY 1 ORDER BY value DESC
+
+# ---------------------------------------------------------------- unanswerable
+- id: Q43
+  question: What is the gross margin by brand?
+  category: unanswerable
+  answer_type: decline
+  decline_reason: The data has no selling prices or revenue, so margin cannot be computed.
+
+- id: Q44
+  question: What was the forecast accuracy last month?
+  category: unanswerable
+  answer_type: decline
+  decline_reason: The data is a forward plan from 2026-W42 with no actual sales; customer orders are not actuals.
+
+- id: Q45
+  question: What was the total revenue for Nile Spark in 2026?
+  category: unanswerable
+  answer_type: decline
+  decline_reason: There are no selling prices or sales transactions in the data.
+
+- id: Q46
+  question: Which customer placed the most orders?
+  category: unanswerable
+  answer_type: decline
+  decline_reason: Customer orders are stored per product and week only; there is no customer field.
+
+- id: Q47
+  question: Why are SinoPack Preforms' purchase orders late?
+  category: unanswerable
+  answer_type: decline
+  decline_reason: The data shows which POs are late but records no reason.
+
+- id: Q48
+  question: What was the total final demand in Q1 2026?
+  category: unanswerable
+  answer_type: decline
+  decline_reason: The horizon starts at 2026-W42 (October 2026); Q1 2026 is not in the data.
+
+- id: Q49
+  question: What is the total shortage quantity across all materials?
+  category: unanswerable
+  answer_type: decline
+  decline_reason: Materials are measured in kg and pcs, so their quantities cannot be added together.
+
+- id: Q50
+  question: What are the CO2 emissions per plant?
+  category: unanswerable
+  answer_type: decline
+  decline_reason: There is no emissions data.
