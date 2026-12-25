@@ -20,7 +20,8 @@ Both are scored on the same 50 questions with known answers, and every result is
 | Data loaded into DuckDB | done |
 | 50 questions and gold answers locked (`eval/`) | done |
 | 10 governed metrics, checked against gold (`semantic/`) | done, 34/34 |
-| Agents A and B, runs with a free LLM | not started |
+| Agents A and B (`src/gaa/agents.py`), tested with a scripted LLM | done |
+| Runs with a free LLM (3 repeats per question) | waiting for a Gemini API key |
 | Recorded demo page | not started |
 
 ## Run it
@@ -29,7 +30,30 @@ Both are scored on the same 50 questions with known answers, and every result is
 pip install -r requirements.txt
 python scripts/compute_gold.py   # recomputes eval/gold_answers.json from the gold SQL
 python scripts/check_metrics.py  # each in-scope question answered through the metrics layer vs gold
+pip install -r requirements-dev.txt && pytest -q   # agent plumbing, no LLM or key needed
 ```
+
+Run the eval with a free Gemini key (from Google AI Studio, no billing):
+
+```bash
+cp .env.example .env               # then paste the key into .env; .env is git-ignored
+python scripts/run_eval.py --provider gemini --model <model-id> --repeats 3
+python scripts/summarize.py results/runs/gemini_<model-id>.jsonl
+```
+
+`run_eval.py` resumes where it stopped, so it can be re-run after a free-tier limit. A local model works the
+same way with `--provider ollama --model <name>`.
+
+## Agents
+
+Both agents get the same LLM, the same instructions and the same business context (`docs/business_logic.md`),
+and both must end with a `final_answer` call (answered or declined), so they are graded identically.
+
+- **A, free SQL:** one tool, `run_sql`, limited to a single read-only SELECT. It sees every table's columns.
+- **B, governed:** `list_metrics` and `query_metric` only. It cannot write SQL.
+
+Every run saves the full trace: each tool call, its result, the final answer and where the number came from
+(the SQL for A; the metric, filters and compiled SQL for B).
 
 ## Semantic layer
 
