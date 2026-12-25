@@ -49,7 +49,13 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
-        for line in out.read_text(encoding="utf-8").splitlines():
+        text = out.read_text(encoding="utf-8")
+        if text and not text.endswith("\n"):
+            # a run killed mid-write leaves a cut last line: drop it so that run is redone
+            text = text[: text.rfind("\n") + 1]
+            out.write_text(text, encoding="utf-8")
+            print("Removed a half-written last line; that run will be redone.")
+        for line in text.splitlines():
             r = json.loads(line)
             if r["outcome"] != "error":  # provider failures are redone on the next run
                 done.add((r["qid"], r["agent_key"], r["repeat"]))
