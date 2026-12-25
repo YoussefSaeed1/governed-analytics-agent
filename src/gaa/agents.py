@@ -12,6 +12,7 @@ from pathlib import Path
 import duckdb
 
 from .db import PLANNING_DATE, PLANNING_WEEK, TABLES
+from .llm import LLMError
 from .semantic import MetricError, list_metrics, run_metric
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -174,16 +175,16 @@ def answer(agent, client, question: str) -> dict:
     history = [{"role": "user", "text": question}]
     steps, usage, final = [], [], None
     started = time.time()
-    error = None
+    error, error_kind = None, None
     for _ in range(MAX_STEPS):
         try:
             turn = client.chat(agent.system, history, agent.tools)
-        except Exception as err:  # network, quota or provider errors end this question
-            error = str(err)
+        except LLMError as err:  # network, quota or server failure: not the model's answer
+            error, error_kind = str(err), "provider"
             break
         usage.append(turn.usage)
         if not turn.tool_calls:
-            error = "Model replied without calling a tool."
+            error, error_kind = "Model replied without calling a tool.", "agent"
             break
         history.append({"role": "assistant", "raw": turn.raw})
         results = []
@@ -199,7 +200,7 @@ def answer(agent, client, question: str) -> dict:
             break
         history.append({"role": "tool", "results": results})
     else:
-        error = f"No final_answer after {MAX_STEPS} steps."
+        error, error_kind = f"No final_answer after {MAX_STEPS} steps.", "agent"
     return {
         "agent": agent.name,
         "question": question,
@@ -207,6 +208,7 @@ def answer(agent, client, question: str) -> dict:
         "source": agent.source(steps),
         "steps": steps,
         "error": error,
+        "error_kind": error_kind,
         "seconds": round(time.time() - started, 2),
         "usage": usage,
     }

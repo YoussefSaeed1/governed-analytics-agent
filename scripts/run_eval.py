@@ -48,7 +48,8 @@ def main() -> None:
     if out.exists():
         for line in out.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
-            done.add((r["qid"], r["agent_key"], r["repeat"]))
+            if r["outcome"] != "error":  # provider failures are redone on the next run
+                done.add((r["qid"], r["agent_key"], r["repeat"]))
 
     con = connect()
     agents = {k: AGENTS[k](con) for k in args.agents.split(",")}
@@ -63,7 +64,8 @@ def main() -> None:
     with out.open("a", encoding="utf-8") as fh:
         for i, (q, key, rep) in enumerate(todo, 1):
             trace = answer(agents[key], client, q["question"])
-            outcome = grade(trace["final"], gold[q["id"]])
+            # a provider failure (timeout, quota, server) is not the agent's answer: never graded
+            outcome = "error" if trace["error_kind"] == "provider" else grade(trace["final"], gold[q["id"]])
             record = {
                 "qid": q["id"], "category": q["category"], "agent_key": key, "repeat": rep,
                 "provider": args.provider, "model": args.model,

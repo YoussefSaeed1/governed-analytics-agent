@@ -43,3 +43,21 @@ def test_ollama_parses_tool_calls(monkeypatch):
             {"function": {"name": "final_answer", "arguments": {"status": "declined", "explanation": "no data"}}}]}})
     turn = llm.OllamaClient("qwen-test").chat("sys", [{"role": "user", "text": "hi"}], [])
     assert turn.tool_calls[0].name == "final_answer" and turn.tool_calls[0].args["status"] == "declined"
+
+
+def test_gemini_retries_a_timeout_then_raises_llm_error(monkeypatch):
+    calls = []
+
+    def always_timeout(url, body, headers, timeout=300):
+        calls.append(1)
+        raise TimeoutError("The read operation timed out")
+
+    monkeypatch.setattr(llm, "_post_json", always_timeout)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    client = llm.GeminiClient("m", api_key="k", max_retries=3)
+    try:
+        client.chat("sys", [{"role": "user", "text": "hi"}], [])
+        raise AssertionError("expected LLMError")
+    except llm.LLMError as err:
+        assert "timed out" in str(err)
+    assert len(calls) == 3

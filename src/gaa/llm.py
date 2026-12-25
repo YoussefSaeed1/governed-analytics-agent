@@ -28,7 +28,7 @@ class LLMTurn:
 
 
 class LLMError(RuntimeError):
-    pass
+    """The model provider failed (network, quota, server). Not an answer from the model."""
 
 
 def load_env(path: Path) -> None:
@@ -42,7 +42,7 @@ def load_env(path: Path) -> None:
             os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-def _post_json(url: str, body: dict, headers: dict, timeout: int = 120) -> dict:
+def _post_json(url: str, body: dict, headers: dict, timeout: int = 300) -> dict:
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **headers})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -97,10 +97,15 @@ class GeminiClient:
                 break
             except urllib.error.HTTPError as err:
                 detail = err.read().decode("utf-8", "replace")[:500]
-                if err.code in (429, 500, 503) and attempt < self.max_retries - 1:
+                if err.code in (429, 500, 502, 503, 504) and attempt < self.max_retries - 1:
                     time.sleep(min(60, 5 * 2 ** attempt))
                     continue
                 raise LLMError(f"Gemini HTTP {err.code}: {detail}") from err
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
+                if attempt < self.max_retries - 1:
+                    time.sleep(min(60, 5 * 2 ** attempt))
+                    continue
+                raise LLMError(f"Gemini request failed: {err}") from err
         candidates = data.get("candidates") or []
         if not candidates or "content" not in candidates[0]:
             raise LLMError(f"Gemini returned no content: {json.dumps(data)[:300]}")

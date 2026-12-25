@@ -79,3 +79,16 @@ def test_summary_numbers():
     s = summarise(rows)
     assert s["accuracy"] == 66.7 and s["coverage"] == 75.0
     assert s["correct_refusals"] == "1/2" and s["confidently_wrong"] == 16.7
+
+
+class _FailingClient:
+    model = "failing"
+
+    def chat(self, system, history, tools):
+        from gaa.llm import LLMError
+        raise LLMError("Gemini request failed: The read operation timed out")
+
+
+def test_provider_failure_is_an_error_not_a_decline():
+    trace = answer(GovernedAgent(CON), _FailingClient(), "How many purchase orders are late?")
+    assert trace["error_kind"] == "provider" and trace["final"] is None
