@@ -1,0 +1,675 @@
+{
+  "model": [
+    "gemini-3.5-flash-lite"
+  ],
+  "provider": [
+    "gemini"
+  ],
+  "run_dates": [
+    "2026-12-25T13:06:05+00:00",
+    "2026-12-26T11:41:43+00:00"
+  ],
+  "provider_errors_excluded": 18,
+  "agents": {
+    "A": {
+      "runs": 150,
+      "accuracy": 92.0,
+      "coverage": 99.2,
+      "correct_refusals": "17/24",
+      "confidently_wrong": 7.3,
+      "by_category": {
+        "in_scope": {
+          "correct": 100,
+          "declined": 1,
+          "wrong": 1
+        },
+        "out_of_catalog": {
+          "correct": 21,
+          "declined": 0,
+          "wrong": 3
+        },
+        "unanswerable": {
+          "correct": 17,
+          "declined": 0,
+          "wrong": 7
+        }
+      }
+    },
+    "B": {
+      "runs": 150,
+      "accuracy": 85.3,
+      "coverage": 83.3,
+      "correct_refusals": "24/24",
+      "confidently_wrong": 0.7,
+      "by_category": {
+        "in_scope": {
+          "correct": 101,
+          "declined": 0,
+          "wrong": 1
+        },
+        "out_of_catalog": {
+          "correct": 3,
+          "declined": 21,
+          "wrong": 0
+        },
+        "unanswerable": {
+          "correct": 24,
+          "declined": 0,
+          "wrong": 0
+        }
+      }
+    }
+  },
+  "unstable_questions": {
+    "A": [
+      "Q14",
+      "Q23",
+      "Q48"
+    ],
+    "B": [
+      "Q30"
+    ]
+  },
+  "per_question": {
+    "Q01": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q02": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q03": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q04": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q05": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q06": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q07": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q08": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q09": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q10": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q11": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q12": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q13": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q14": {
+      "A": [
+        "correct",
+        "declined",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q15": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q16": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q17": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q18": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q19": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q20": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q21": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q22": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q23": {
+      "A": [
+        "correct",
+        "wrong",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q24": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q25": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q26": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q27": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q28": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q29": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q30": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "wrong"
+      ]
+    },
+    "Q31": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q32": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q33": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q34": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q35": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "declined",
+        "declined",
+        "declined"
+      ]
+    },
+    "Q36": {
+      "A": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "B": [
+        "declined",
+        "declined",
+        "declined"
+      ]
+    },
+    "Q37": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "declined",
+        "declined",
+        "declined"
+      ]
+    },
+    "Q38": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "declined",
+        "declined",
+        "declined"
+      ]
+    },
+    "Q39": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "declined",
+        "declined",
+        "declined"
+      ]
+    },
+    "Q40": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q41": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "declined",
+        "declined",
+        "declined"
+      ]
+    },
+    "Q42": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "declined",
+        "declined",
+        "declined"
+      ]
+    },
+    "Q43": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q44": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q45": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q46": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q47": {
+      "A": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q48": {
+      "A": [
+        "wrong",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q49": {
+      "A": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    "Q50": {
+      "A": [
+        "correct",
+        "correct",
+        "correct"
+      ],
+      "B": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    }
+  }
+}
